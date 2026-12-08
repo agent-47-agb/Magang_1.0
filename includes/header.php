@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= e($site['site']['name'] ?? 'Magang 1.0') ?></title>
+  <title><?= e($site['site']['name'] ?? 'Agregat Jambi 23–25') ?></title>
   <meta name="description" content="<?= e($site['site']['description'] ?? '') ?>">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -12,8 +12,8 @@
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="#beranda">
-        <span class="brand-logo" aria-hidden="true">⌘</span>
-        <span class="brand-name"><?= e($site['site']['name'] ?? 'Magang 1.0') ?></span>
+        <span class="brand-logo" aria-hidden="true">◈</span>
+        <span class="brand-name"><?= e($site['site']['name'] ?? 'Agregat Jambi 23–25') ?></span>
       </a>
 
       <nav class="site-nav" id="nav" aria-label="Navigasi utama">

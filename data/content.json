@@ -1,76 +1,39 @@
 {
   "site": {
-    "name": "Magang 1.0",
-    "tagline": "Sistem Web Beranda · PHP & JavaScript",
-    "description": "Template web beranda modular berbasis PHP dan JavaScript untuk membangun landing page dengan cepat."
+    "name": "Agregat Jambi 23–25",
+    "tagline": "Portal Analisis Data Agregat Kependudukan · Kota Jambi 2023–2025",
+    "description": "Aplikasi web interaktif untuk membandingkan data agregat kependudukan Kota Jambi dan 11 kecamatan pada tahun 2023, 2024, dan 2025 dalam bentuk persentase, diagram, dan analisa sederhana."
   },
   "menu": [
-    { "label": "Beranda", "href": "#beranda" },
-    { "label": "Fitur", "href": "#fitur" },
-    { "label": "Tentang", "href": "#tentang" },
-    { "label": "Galeri", "href": "#galeri" },
-    { "label": "Kontak", "href": "#kontak" }
+    { "label": "Ringkasan", "href": "#beranda" },
+    { "label": "Perbandingan", "href": "#perbandingan" },
+    { "label": "Antar Wilayah", "href": "#wilayah" },
+    { "label": "Metodologi", "href": "#tentang" },
+    { "label": "Masukan", "href": "#kontak" }
   ],
   "hero": {
-    "title": "Bangun Web Beranda dengan Mudah",
-    "subtitle": "Sistem modular berbasis PHP & JavaScript: ubah konten lewat satu file JSON, tambah section lewat satu konfigurasi — tanpa menulis ulang seluruh halaman.",
-    "cta_text": "Mulai Sekarang",
-    "cta_link": "#fitur",
-    "secondary_cta_text": "Lihat Fitur",
-    "secondary_cta_link": "#fitur"
-  },
-  "features": {
-    "title": "Fitur Unggulan",
-    "subtitle": "Semua yang kamu butuhkan untuk membangun beranda profesional.",
-    "items": [
-      {
-        "icon": "🧩",
-        "title": "Modular & Mudah Dikustomisasi",
-        "description": "Setiap bagian halaman berupa file section terpisah. Aktifkan, nonaktifkan, atau ubah urutannya lewat includes/config.php."
-      },
-      {
-        "icon": "📱",
-        "title": "Responsif di Semua Layar",
-        "description": "Tata letak otomatis menyesuaikan mulai dari HP, tablet, hingga desktop — tanpa CSS tambahan."
-      },
-      {
-        "icon": "⚡",
-        "title": "Interaktif dengan JavaScript",
-        "description": "Navigasi mobile, smooth scroll, galeri carousel, animasi saat scroll, dan form validasi — semua vanilla JS tanpa dependensi."
-      },
-      {
-        "icon": "📝",
-        "title": "Konten Terpisah dari Kode",
-        "description": "Seluruh teks, menu, dan data galeri disimpan di data/content.json. Ubah konten tanpa menyentuh PHP."
-      }
-    ]
+    "title": "Perbandingan Data Agregat Kota Jambi 2023–2025",
+    "subtitle": "Eksplorasi komposisi persentase, diagram interaktif, perbandingan antar kecamatan, dan analisa otomatis langsung dari 15 tabel MariaDB — bersifat mutlak (read-only).",
+    "cta_text": "Mulai Bandingkan Data",
+    "cta_link": "#perbandingan",
+    "secondary_cta_text": "Lihat Semua Kecamatan",
+    "secondary_cta_link": "#wilayah"
   },
   "about": {
-    "title": "Tentang Sistem Ini",
-    "text": "Magang 1.0 adalah kerangka web beranda sederhana namun lengkap. Halaman dirakit dari section-seksi kecil yang di-render oleh PHP, sementara seluruh interaksi ditangani JavaScript murni. Struktur ini memudahkan pengembangan tim: satu orang ubah konten, satu orang ubah tampilan, satu orang tambahkan section baru.",
+    "title": "Cakupan Data & Metodologi",
+    "text": "Aplikasi ini membaca langsung database MariaDB (data_agregat_2023-2025) tanpa panel admin karena seluruh data agregat bersifat mutlak (tetap). Setiap dimensi dibandingkan secara konsisten lintas 3 tahun (2023, 2024, 2025) dan lintas 11 kecamatan plus agregat Kota Jambi.",
     "stats": [
-      { "value": "5", "label": "Section Siap Pakai" },
-      { "value": "0", "label": "Library Eksternal" },
-      { "value": "100%", "label": "Responsif" }
-    ]
-  },
-  "gallery": {
-    "title": "Galeri",
-    "subtitle": "Contoh konten dinamis — tambahkan gambar asli dengan mengisi field \"image\" di data/content.json.",
-    "items": [
-      { "image": "", "caption": "Lay-out Beranda" },
-      { "image": "", "caption": "Kartu Fitur" },
-      { "image": "", "caption": "Navigasi Responsif" },
-      { "image": "", "caption": "Galeri Carousel" },
-      { "image": "", "caption": "Form Kontak" },
-      { "image": "", "caption": "Footer & CTA" }
+      { "value": "3 Tahun", "label": "Periode 2023, 2024, 2025" },
+      { "value": "11 Kecamatan", "label": "+ 1 Agregat Kota Jambi" },
+      { "value": "5 Kategori", "label": "15 Tabel Terintegrasi" },
+      { "value": "Read-Only", "label": "Data Mutlak & Tervalidasi" }
     ]
   },
   "contact": {
-    "title": "Kirim Pesan",
-    "subtitle": "Punya pertanyaan, masukan, atau ide kerja sama? Isi form di bawah — pesan akan disimpan oleh server."
+    "title": "Kirim Catatan atau Masukan",
+    "subtitle": "Menemukan kebutuhan analisis tambahan atau ingin memberi masukan tampilan? Pesan tersimpan di log lokal tanpa mengubah database utama."
   },
   "footer": {
-    "copyright": "© 2026 Magang 1.0 — Dibangun dengan PHP & JavaScript."
+    "copyright": "© 2026 Portal Data Agregat Kota Jambi (2023–2025) — PHP, MariaDB & Vanilla JS."
   }
 }

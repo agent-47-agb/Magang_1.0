@@ -1,45 +1,42 @@
 <?php
 /**
- * Magang 1.0 — Titik masuk web beranda (FULLY CONNECTED).
- *
- * Sistem ini merangkai otomatis:
- *   PHP → header, sections (dari config.php), footer
- *   HTML → Struktur lengkap dengan meta tag, link CSS, dan tempat JS
- *   JS → main.js terload di footer dengan defer, bisa berinteraksi dengan elemen HTML yang sudah dirender
- *
- * URUTAN EKSEKUSI SAAT HALAMAN DIBUKA:
- * 1. Muat functions.php (helper: site_content(), e())
- * 2. Muat config.php (daftar section: hero, features, about, gallery, contact)
- * 3. Ambil konten dari data/content.json -> $site
- * 4. Render header.php (<head>, <nav>, tombol menu mobile)
- * 5. Loop SITE_SECTIONS dan requr each section template (hero, features, etc.)
- * 6. Render footer.php (</main>, copyright, dan <script src="js/main.js" defer>)
- *
- * CARA KUSTOMISASI:
- * - Ganti/ubah teks: edit data/content.json
- * - Ubah urutan section: edit includes/config.php -> SITE_SECTIONS
- * - Tambah section baru: buat includes/sections/nama-section.php, lalu tambahkan ke SITE_SECTIONS
- * - Style ditangani oleh css/style.css (semua class sudah siap pakai)
- * - Interaktivitas ditangani oleh js/main.js (carousel, form, smooth scroll, reveal)
+ * Magang 1.0 — Portal Analisis Data Agregat Kota Jambi (2023–2025).
  */
 
-// --- 1. MUAT HELPER & KONFIGURASI ---
-require __DIR__ . '/includes/functions.php';
-require __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/data_repository.php';
 
-// --- 2. AMBIL KONTEN SITUS DARI JSON ---
 $site = site_content();
 
-// --- 3. RENDER HEADER (struktur HTML, CSS, dan navbar) ---
+$dbError = null;
+$overview = null;
+$wilayahList = [];
+$categories = agregat_categories();
+$initialData = null;
+
+try {
+    $overview = get_overview_summary();
+    $wilayahList = fetch_wilayah_list();
+    $initialData = get_category_comparison('jenis_kelamin', KOTA_KODE, '', 2025);
+} catch (Throwable $e) {
+    $dbError = $e->getMessage();
+}
+
 require __DIR__ . '/includes/header.php';
 
-// --- 4. RENDER SEMUA SECTION SESUAI URUTAN config.php ---
-foreach (SITE_SECTIONS as $section) {
-    $template = __DIR__ . '/includes/sections/' . $section . '.php';
-    if (is_file($template)) {
-        require $template;
+if ($dbError !== null) {
+    echo '<section class="section"><div class="container"><div class="alert-error">'
+        . '<h2>Koneksi Database Bermasalah</h2>'
+        . '<p>' . e($dbError) . '</p>'
+        . '</div></div></section>';
+} else {
+    foreach (SITE_SECTIONS as $section) {
+        $template = __DIR__ . '/includes/sections/' . $section . '.php';
+        if (is_file($template)) {
+            require $template;
+        }
     }
 }
 
-// --- 5. RENDER FOOTER (tutup body, copyright, dan load JS) ---
 require __DIR__ . '/includes/footer.php';

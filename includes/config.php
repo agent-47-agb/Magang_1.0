@@ -1,21 +1,12 @@
 <?php
 /**
- * Magang 1.0 — Konfigurasi situs.
- *
- * MENAMBAHKAN SECTION BARU:
- *   1. Buat template di includes/sections/nama-section.php
- *   2. Tambahkan "nama-section" ke daftar SITE_SECTIONS di bawah
- *      (posisi daftar = urutan tampil di halaman).
- *
- * Mengubah teks/konten: edit data/content.json — tidak perlu
- * menyentuh file PHP.
+ * Magang 1.0 — Konfigurasi situs Portal Data Agregat Kota Jambi (2023–2025).
  */
 
-// Section yang di-render di halaman beranda, sesuai urutan tampilan.
 define('SITE_SECTIONS', [
-    'hero',     // includes/sections/hero.php     — banner utama
-    'features', // includes/sections/features.php — kartu fitur
-    'about',    // includes/sections/about.php    — tentang + statistik
-    'gallery',  // includes/sections/gallery.php  — galeri carousel
-    'contact',  // includes/sections/contact.php  — form kontak
+    'hero',      // includes/sections/hero.php      — ringkasan KPI 2023–2025
+    'dashboard', // includes/sections/dashboard.php — perbandingan interaktif, diagram, persentase & analisa
+    'districts', // includes/sections/districts.php — perbandingan seluruh 11 kecamatan
+    'about',     // includes/sections/about.php     — cakupan data & metodologi read-only
+    'contact',   // includes/sections/contact.php   — form masukan/catatan
 ]);

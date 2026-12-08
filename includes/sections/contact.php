@@ -1,5 +1,5 @@
 <?php $c = $site['contact'] ?? []; ?>
-<section id="kontak" class="section section-alt">
+<section id="kontak" class="section">
   <div class="container">
     <h2 class="section-title reveal"><?= e($c['title'] ?? 'Kirim Pesan') ?></h2>
     <p class="section-subtitle reveal"><?= e($c['subtitle'] ?? 'Punya pertanyaan atau ide? Isi form di bawah.') ?></p>

@@ -41,3 +41,13 @@ if (!function_exists('e')) {
         return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
     }
 }
+
+if (!function_exists('format_id')) {
+    /**
+     * Format angka sesuai standar Indonesia (pemisah ribuan titik, desimal koma).
+     */
+    function format_id($value, int $decimals = 0): string
+    {
+        return number_format((float) $value, $decimals, ',', '.');
+    }
+}
