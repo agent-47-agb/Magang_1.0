@@ -845,7 +845,273 @@
       renderDistrictsSection();
     }
 
+    function safePct(part, whole) {
+      if (!whole) return 0;
+      return Math.round((part / whole) * 10000) / 100;
+    }
+
+    function formatStaticLabel(snapshot, category, col) {
+      var catMeta = (snapshot.categories && snapshot.categories[category]) || {};
+      if (catMeta.labels && catMeta.labels[col]) return catMeta.labels[col];
+      return String(col).replace(/_/g, ' ').replace(/\s*\/\s*/g, ' / ').trim();
+    }
+
+    function buildStaticAnalyses(category, wilayahName, items, totals, activeYear, compareRegion) {
+      var insights = [];
+      var totalDiff = totals[2025] - totals[2023];
+      var totalGrowth = safePct(totalDiff, totals[2023]);
+      var g23_24 = safePct(totals[2024] - totals[2023], totals[2023]);
+      var g24_25 = safePct(totals[2025] - totals[2024], totals[2024]);
+
+      insights.push({
+        title: 'Tren Total (2023–2025)',
+        badge: (totalGrowth >= 0 ? '+' : '') + totalGrowth + '%',
+        tone: totalDiff >= 0 ? 'positive' : 'negative',
+        text: 'Di ' + wilayahName + ', total data tercatat ' + (totalDiff >= 0 ? 'meningkat' : 'menurun') +
+          ' dari ' + fmtNum(totals[2023]) + ' (2023) menjadi ' + fmtNum(totals[2025]) + ' (2025), atau ' +
+          (totalDiff >= 0 ? 'bertambah ' : 'berkurang ') + fmtNum(Math.abs(totalDiff)) + ' jiwa (YoY 2023→2024: ' +
+          (g23_24 >= 0 ? '+' : '') + g23_24 + '%; 2024→2025: ' + (g24_25 >= 0 ? '+' : '') + g24_25 + '%).'
+      });
+
+      if (items.length) {
+        var dom = items.slice().sort(function (a, b) { return b['v' + activeYear] - a['v' + activeYear]; })[0];
+        insights.push({
+          title: 'Komposisi Terbesar (' + activeYear + ')',
+          badge: dom['pct_' + activeYear] + '%',
+          tone: 'accent',
+          text: 'Sub-kategori "' + dom.label + '" mendominasi di ' + wilayahName + ' pada ' + activeYear +
+            ' dengan ' + fmtNum(dom['v' + activeYear]) + ' jiwa (' + dom['pct_' + activeYear] + '% dari total ' + fmtNum(totals[activeYear]) + ').'
+        });
+
+        var sig = items.filter(function (it) { return it.v2023 >= 50 || it.v2025 >= 50; });
+        if (!sig.length) sig = items.slice();
+        sig.sort(function (a, b) { return b.diff_23_25 - a.diff_23_25; });
+        var topGain = sig[0];
+        var topDrop = sig[sig.length - 1];
+        insights.push({
+          title: 'Perubahan Tertinggi (23→25)',
+          badge: (topGain.growth_23_25 >= 0 ? '+' : '') + topGain.growth_23_25 + '%',
+          tone: topGain.diff_23_25 >= 0 ? 'positive' : 'neutral',
+          text: 'Kenaikan absolut tertinggi terjadi pada "' + topGain.label + '" (+' + fmtNum(Math.max(0, topGain.diff_23_25)) +
+            ' jiwa atau +' + topGain.growth_23_25 + '%). ' +
+            (topDrop.diff_23_25 < 0
+              ? 'Sebaliknya, "' + topDrop.label + '" mengalami penurunan sebesar ' + fmtNum(Math.abs(topDrop.diff_23_25)) + ' jiwa (' + topDrop.growth_23_25 + '%).'
+              : 'Seluruh sub-kategori utama menunjukkan tren stabil hingga bertumbuh.')
+        });
+      }
+
+      var map = {};
+      items.forEach(function (it) { map[it.key] = it; });
+
+      if (category === 'jenis_kelamin' && map.laki_laki && map.perempuan) {
+        var lk = map.laki_laki['v' + activeYear];
+        var pr = map.perempuan['v' + activeYear];
+        var sr = pr > 0 ? Math.round((lk / pr) * 10000) / 100 : 0;
+        insights.push({
+          title: 'Rasio Jenis Kelamin (' + activeYear + ')',
+          badge: sr + ' : 100',
+          tone: 'neutral',
+          text: 'Terdapat ' + sr + ' penduduk laki-laki per 100 perempuan (' + fmtNum(lk) + ' laki-laki vs ' +
+            fmtNum(pr) + ' perempuan), dengan selisih ' + fmtNum(Math.abs(lk - pr)) + ' jiwa.'
+        });
+      } else if (category === 'usia') {
+        var sumKeys = function (keys, y) {
+          return keys.reduce(function (acc, k) { return acc + (map[k] ? (map[k]['v' + y] || 0) : 0); }, 0);
+        };
+        var muda = sumKeys(['0-10', '11-20'], activeYear);
+        var prod = sumKeys(['21-30', '31-40', '41-50', '51-60'], activeYear);
+        var lansia = sumKeys(['61-70', '71-80', '81-90', '90+'], activeYear);
+        var prodPct = safePct(prod, totals[activeYear]);
+        insights.push({
+          title: 'Struktur Usia Produktif (' + activeYear + ')',
+          badge: prodPct + '% Produktif',
+          tone: 'accent',
+          text: 'Usia 21–60 tahun mencapai ' + fmtNum(prod) + ' jiwa (' + prodPct + '%), usia 0–20 tahun ' +
+            fmtNum(muda) + ' jiwa (' + safePct(muda, totals[activeYear]) + '%), dan usia 61+ tahun ' +
+            fmtNum(lansia) + ' jiwa (' + safePct(lansia, totals[activeYear]) + '%).'
+        });
+      } else if (category === 'pendidikan') {
+        var eduKeys = ['diploma1/2', 'akademi/diploma3/S_Muda', 'diploma4/strata1', 'strata2', 'strata3'];
+        var sumEdu = function (y) {
+          return eduKeys.reduce(function (acc, k) { return acc + (map[k] ? (map[k]['v' + y] || 0) : 0); }, 0);
+        };
+        var tAct = sumEdu(activeYear);
+        var t23 = sumEdu(2023);
+        var t25 = sumEdu(2025);
+        var tPct = safePct(tAct, totals[activeYear]);
+        var tGr = safePct(t25 - t23, t23);
+        insights.push({
+          title: 'Lulusan Pendidikan Tinggi',
+          badge: tPct + '% (' + activeYear + ')',
+          tone: 'positive',
+          text: 'Penduduk berpendidikan Diploma–S3 berjumlah ' + fmtNum(tAct) + ' jiwa (' + tPct + '%) pada ' +
+            activeYear + ', tumbuh ' + (tGr >= 0 ? '+' : '') + tGr + '% dari 2023 ke 2025.'
+        });
+      }
+
+      if (compareRegion) {
+        var diffAB = totals[activeYear] - compareRegion.totals[activeYear];
+        insights.push({
+          title: 'Komparasi Wilayah (' + activeYear + ')',
+          badge: compareRegion.wilayah,
+          tone: 'neutral',
+          text: wilayahName + ' (' + fmtNum(totals[activeYear]) + ' jiwa) ' + (diffAB >= 0 ? 'lebih besar ' : 'lebih kecil ') +
+            fmtNum(Math.abs(diffAB)) + ' jiwa dibandingkan ' + compareRegion.wilayah + ' (' +
+            fmtNum(compareRegion.totals[activeYear]) + ' jiwa) pada tahun ' + activeYear + '.'
+        });
+      }
+
+      return insights;
+    }
+
+    function computeStaticComparison(snapshot, category, kodeA, kodeB, activeYear) {
+      var catMeta = snapshot.categories[category] || snapshot.categories.jenis_kelamin;
+      var catId = catMeta.id;
+      var allYears = snapshot.tables[catId];
+      var kotaKode = snapshot.kota_kode || '1571';
+      if (!allYears[2025][kodeA]) kodeA = kotaKode;
+
+      var totalsA = {
+        2023: allYears[2023][kodeA].total,
+        2024: allYears[2024][kodeA].total,
+        2025: allYears[2025][kodeA].total
+      };
+      var wilayahNameA = allYears[2025][kodeA].wilayah;
+
+      var items = Object.keys(allYears[2025][kodeA].metrics).map(function (key) {
+        var v23 = allYears[2023][kodeA].metrics[key] || 0;
+        var v24 = allYears[2024][kodeA].metrics[key] || 0;
+        var v25 = allYears[2025][kodeA].metrics[key] || 0;
+        return {
+          key: key,
+          label: formatStaticLabel(snapshot, catId, key),
+          v2023: v23, v2024: v24, v2025: v25,
+          pct_2023: safePct(v23, totalsA[2023]),
+          pct_2024: safePct(v24, totalsA[2024]),
+          pct_2025: safePct(v25, totalsA[2025]),
+          diff_23_24: v24 - v23,
+          diff_24_25: v25 - v24,
+          diff_23_25: v25 - v23,
+          growth_23_24: safePct(v24 - v23, v23),
+          growth_24_25: safePct(v25 - v24, v24),
+          growth_23_25: safePct(v25 - v23, v23)
+        };
+      });
+
+      if (catId === 'pekerjaan') {
+        items.sort(function (a, b) { return b['v' + activeYear] - a['v' + activeYear]; });
+      }
+
+      var compareRegion = null;
+      if (kodeB && kodeB !== kodeA && allYears[2025][kodeB]) {
+        var totalsB = {
+          2023: allYears[2023][kodeB].total,
+          2024: allYears[2024][kodeB].total,
+          2025: allYears[2025][kodeB].total
+        };
+        var itemsB = {};
+        items.forEach(function (it) {
+          var k = it.key;
+          var b23 = allYears[2023][kodeB].metrics[k] || 0;
+          var b24 = allYears[2024][kodeB].metrics[k] || 0;
+          var b25 = allYears[2025][kodeB].metrics[k] || 0;
+          itemsB[k] = {
+            v2023: b23, v2024: b24, v2025: b25,
+            pct_2023: safePct(b23, totalsB[2023]),
+            pct_2024: safePct(b24, totalsB[2024]),
+            pct_2025: safePct(b25, totalsB[2025]),
+            diff_23_25: b25 - b23,
+            growth_23_25: safePct(b25 - b23, b23)
+          };
+        });
+        compareRegion = {
+          kode: kodeB,
+          wilayah: allYears[2025][kodeB].wilayah,
+          totals: totalsB,
+          items: itemsB
+        };
+      }
+
+      var kotaTotals = {
+        2023: allYears[2023][kotaKode].total,
+        2024: allYears[2024][kotaKode].total,
+        2025: allYears[2025][kotaKode].total
+      };
+
+      var districts = Object.keys(allYears[2025]).filter(function (k) {
+        return !allYears[2025][k].is_kota;
+      }).map(function (k) {
+        var r23 = allYears[2023][k];
+        var r24 = allYears[2024][k];
+        var r25 = allYears[2025][k];
+        var rAct = allYears[activeYear][k];
+        var topSubKey = '';
+        var topSubVal = -1;
+        Object.keys(rAct.metrics).forEach(function (mk) {
+          if (rAct.metrics[mk] > topSubVal) {
+            topSubVal = rAct.metrics[mk];
+            topSubKey = mk;
+          }
+        });
+        return {
+          kode: String(k),
+          no: r25.no,
+          wilayah: r25.wilayah,
+          v2023: r23.total, v2024: r24.total, v2025: r25.total,
+          share_2023: safePct(r23.total, kotaTotals[2023]),
+          share_2024: safePct(r24.total, kotaTotals[2024]),
+          share_2025: safePct(r25.total, kotaTotals[2025]),
+          diff_23_25: r25.total - r23.total,
+          growth_23_24: safePct(r24.total - r23.total, r23.total),
+          growth_24_25: safePct(r25.total - r24.total, r24.total),
+          growth_23_25: safePct(r25.total - r23.total, r23.total),
+          dominant_label: formatStaticLabel(snapshot, catId, topSubKey),
+          dominant_val: topSubVal,
+          dominant_pct: safePct(topSubVal, rAct.total)
+        };
+      }).sort(function (a, b) { return a.no - b.no; });
+
+      return {
+        category: { id: catId, label: catMeta.label, description: catMeta.description },
+        active_year: activeYear,
+        region: {
+          kode: kodeA,
+          wilayah: wilayahNameA,
+          is_kota: kodeA === kotaKode,
+          totals: totalsA,
+          growth_23_24: safePct(totalsA[2024] - totalsA[2023], totalsA[2023]),
+          growth_24_25: safePct(totalsA[2025] - totalsA[2024], totalsA[2024]),
+          growth_23_25: safePct(totalsA[2025] - totalsA[2023], totalsA[2023])
+        },
+        compare_region: compareRegion,
+        items: items,
+        districts: districts,
+        analyses: buildStaticAnalyses(catId, wilayahNameA, items, totalsA, activeYear, compareRegion)
+      };
+    }
+
     function fetchData() {
+      var isStatic = document.body.getAttribute('data-static') === '1';
+      if (isStatic) {
+        elLoading.hidden = false;
+        var ready = state.snapshot
+          ? Promise.resolve(state.snapshot)
+          : fetch('data/agregat_snapshot.json')
+              .then(function (r) { return r.json(); })
+              .then(function (snap) { return (state.snapshot = snap); });
+
+        ready
+          .then(function (snap) {
+            state.data = computeStaticComparison(snap, state.category, state.wilayah, state.compare, state.year);
+            state.sortCol = null;
+            renderAll();
+          })
+          .finally(function () {
+            elLoading.hidden = true;
+          });
+        return;
+      }
+
       if (state.abortCtrl) state.abortCtrl.abort();
       state.abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       elLoading.hidden = false;

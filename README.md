@@ -32,7 +32,7 @@ Database MariaDB terdiri dari **15 tabel** (5 kategori × 3 tahun), masing-masin
 | :--- | :--- | :--- |
 | **Jenis Kelamin** | `jenis_kelamin_2023`, `jenis_kelamin_2024`, `jenis_kelamin_2025` | `laki_laki`, `perempuan`, `jumlah` |
 | **Agama** | `agama_2023`, `agama_2024`, `agama_2025` | `islam`, `kristen`, `katolik`, `hindu`, `budha`, `konghuchu`, `kepercayaan` |
-| **Pendidikan** | `pendidikan_2023`, `pendidikan_2024`, `pendidikan_2025` | 10 jenjang (`tidak/belum_bekerja` hingga `strata3`) |
+| **Pendidikan** | `pendidikan_2023`, `pendidikan_2024`, `pendidikan_2025` | 10 jenjang (`tidak/belum_sekolah` hingga `strata3`) |
 | **Kelompok Usia** | `usia_2023`, `usia_2024`, `usia_2025` | 10 rentang usia (`0-10` hingga `90+`) |
 | **Pekerjaan** | `pekerjaan_2023`, `pekerjaan_2024`, `pekerjaan_2025` | 94 kategori pekerjaan (dilengkapi pencarian & filter Top-N) |
 
@@ -50,6 +50,8 @@ Magang_1.0/
 │   └── style.css                  # Stylesheet tema gelap responsif
 ├── data/
 │   └── content.json               # Konfigurasi teks & navigasi situs
+├── database/
+│   └── data_agregat_2023-2025.sql # Dump SQL 15 tabel MariaDB (2023–2025)
 ├── includes/
 │   ├── config.php                 # Urutan section aktif (SITE_SECTIONS)
 │   ├── database.php               # Koneksi MariaDB (PDO MySQL dengan fallback MySQLi)
@@ -65,6 +67,8 @@ Magang_1.0/
 │       └── contact.php            # Form catatan / masukan
 └── js/
     └── main.js                    # Interaktivitas UI, fetch API & renderer Canvas
+└── scripts/
+    └── build_static.php           # Generator build statis (dist/) dari MariaDB
 ```
 
 ---
@@ -72,6 +76,6 @@ Magang_1.0/
 ## Menjalankan di Lingkungan Lokal
 
 1. Pastikan **Apache** + **PHP 8.x** (ekstensi `mysqli` atau `pdo_mysql` aktif) dan **MariaDB** berjalan.
-2. Siapkan database `data_agregat_2023-2025` dengan ke-15 tabel agregat di atas.
+2. Buat database `data_agregat_2023-2025`, lalu import [database/data_agregat_2023-2025.sql](database/data_agregat_2023-2025.sql) ke MariaDB.
 3. Sesuaikan konfigurasi host, user, password, dan nama database di `includes/database.php` bila diperlukan.
 4. Letakkan proyek di document root Apache (misalnya `htdocs/Magang_1.0`) lalu buka `http://localhost/Magang_1.0/` di browser.

@@ -51,7 +51,7 @@ function agregat_categories(): array
             'description' => 'Tingkat pendidikan terakhir penduduk dari belum sekolah hingga S3.',
             'has_total_col' => null,
             'labels'      => [
-                'tidak/belum_bekerja'      => 'Tidak/Belum Sekolah',
+                'tidak/belum_sekolah'      => 'Tidak/Belum Sekolah',
                 'belum_tamat'              => 'Belum Tamat SD',
                 'tamat_SD/sederajat'       => 'Tamat SD / Sederajat',
                 'SLTP/sederajat'           => 'SLTP / Sederajat',
